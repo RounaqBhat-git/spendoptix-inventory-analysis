@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SpendOptix.ai — Junior PM Take-Home</title>
+<style>
+  @page {
+    size: A4;
+    margin: 11mm 13mm 11mm 13mm;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 8.7pt;
+    line-height: 1.32;
+    color: #1f2937;
+    margin: 0;
+    padding: 0;
+  }
+  h1 {
+    font-size: 13.5pt;
+    margin: 0 0 2px 0;
+    color: #111827;
+    font-weight: 700;
+  }
+  .subtitle {
+    font-size: 8.2pt;
+    color: #4b5563;
+    margin: 0 0 7px 0;
+    padding-bottom: 4px;
+    border-bottom: 1.5px solid #d1d5db;
+  }
+  h2 {
+    font-size: 10.2pt;
+    margin: 7px 0 3px 0;
+    color: #111827;
+    border-bottom: 1px solid #e5e7eb;
+    padding-bottom: 2px;
+  }
+  h3 {
+    font-size: 9pt;
+    margin: 5px 0 2px 0;
+    color: #1f2937;
+  }
+  p { margin: 0 0 4px 0; }
+  ul, ol { margin: 2px 0 5px 0; padding-left: 15px; }
+  li { margin-bottom: 2px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 4px 0 5px 0;
+    font-size: 7.9pt;
+  }
+  th, td {
+    border: 1px solid #d1d5db;
+    padding: 3px 5px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background-color: #f3f4f6;
+    font-weight: 600;
+    color: #111827;
+  }
+  code {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 8.2pt;
+    background: #f3f4f6;
+    padding: 0.5px 3px;
+    border-radius: 2px;
+  }
+  .note {
+    background: #f9fafb;
+    border-left: 3px solid #6b7280;
+    padding: 5px 8px;
+    margin: 5px 0 7px 0;
+    font-size: 8.5pt;
+  }
+  .page-break {
+    page-break-before: always;
+    break-before: page;
+  }
+  .pm-box {
+    border: 1px solid #d1d5db;
+    padding: 7px 10px;
+    border-radius: 3px;
+    background: #ffffff;
+  }
+</style>
+</head>
+<body>
+
+<h1>Making SpendOptix Inventory Data Trustworthy for Media Planners</h1>
+<p class="subtitle">Junior Product Manager Take-Home · SpendOptix.ai · Prepared December 13, 2026</p>
+
+<h2>1. Data Audit &amp; Top 5 Issues (Ranked by Impact on Trust &amp; Campaign Performance)</h2>
+<p>Reviewing all 16 inventory rows and the <code>tv9hindi.com</code> audience split shows that raw upstream feeds are mixing incompatible schemas, closed ecosystems, and stale defaults. Ranked by practical planner impact:</p>
+
+<ol>
+  <li><strong>Unbuyable or Non-Open-RTB Inventory Listed as Available</strong> (<code>facebook.com</code>, <code>whatsapp.com</code>, <code>Netflix</code>, <code>Roblox</code>): Meta inventory (<code>facebook.com</code>, <code>whatsapp.com</code>) is typically bought via Meta Ads Manager rather than open-web DV360 deals (<code>whatsapp.com</code> also lacks <code>ads.txt</code>); Netflix's standard ad-supported plan is unavailable in India; and <code>Roblox</code> is a gaming platform whose programmatic fit and audience profile require verification. Surfacing unpurchasable rows erodes planner trust.</li>
+  <li><strong>Wrong or Vague Language Tags</strong> (<code>bhaskar.com</code> as Marathi; <code>ndtv.in</code> as English; <code>Zee News</code> as Punjabi-only; <code>dailyhunt.in</code> as Multilingual): A Hindi campaign misses <code>bhaskar.com</code> (31.5M) and <code>ndtv.in</code> (18M), or risks mis-targeted spend on Marathi/Punjabi inventory.</li>
+  <li><strong>Missing Core Planning &amp; Targeting Fields</strong>: The console lacks <code>category</code> (News vs. Jobs vs. Gaming), state-level geography, <code>app_bundle_id</code>, and splits <code>Web/mWeb</code> together. A planner cannot filter for mobile-only or state-specific campaigns without manual guesswork.</li>
+  <li><strong>Potential Duplicate / Conflicting Feeds &amp; Misclassification</strong> (<code>Way2News</code> Row 12 vs. <code>Way2News - Short News App</code> Row 13): Rows 12 and 13 may be duplicate feeds or separate placements (<code>Display</code> vs. <code>Video</code>) requiring verification, with conflicting reach (13.5M vs. 10M) and languages (<code>Telugu</code> vs. <code>Telugu, Tamil, + Hindi</code>), while Row 13 is mislabeled <code>Mobile OTT</code>. Legitimate multi-environment publishers (<code>JioHotstar</code>, <code>Dainik Bhaskar</code>, <code>NDTV</code>) also lack a shared <code>publisher_group</code> ID.</li>
+  <li><strong>Suspected Placeholder Pricing, Unknown Reach Basis &amp; Audience Split Gaps</strong>: Nine of 16 rows share an identical <code>₹60</code> floor CPM—suspected placeholder pricing requiring rate-card verification. Reach measurement periods, definitions, sources, and cross-platform overlap are unknown. In the <code>tv9hindi.com</code> split, household income sums to <strong>101%</strong> (4+12+27+33+25, which may result from rounding or an export error), omits monthly vs. annual period, lacks Age×Gender cross-tabs, and <code>tv9hindi.com</code> is absent from the 16 inventory rows.</li>
+</ol>
+
+<p><strong>Cleaning Approach &amp; Assumptions</strong> (<code>data/cleaned_inventory.csv</code>, <code>data/cleaned_audience_split.csv</code>): Preserved all <code>reach_m</code>, <code>floor_cpm_inr</code>, and audience percentages unchanged; corrected verified language errors (<code>bhaskar.com</code>, <code>ndtv.in</code>) and Row 13's <code>Mobile OTT</code> misclassification; kept same-publisher rows separate (e.g., JioHotstar OTT vs. CTV) while flagging Rows 12–13 as potential duplicates or separate placements requiring verification; and added <code>programmatic_eligibility</code> and <code>data_quality_flags</code>.</p>
+
+<h2>2. Public Source Verification (Three Inventory Rows)</h2>
+<p>Checked live on <strong>December 13, 2026</strong>. <em>Note: An authorized seller in <code>ads.txt</code>/<code>app-ads.txt</code> confirms publisher permission, not active, purchasable curated deal inventory or pricing in SpendOptix or DV360.</em></p>
+
+<table>
+  <thead>
+    <tr>
+      <th style="width:16%;">Row &amp; Entity</th>
+      <th style="width:27%;">Programmatic &amp; Seller Evidence</th>
+      <th style="width:32%;">What the Row Gets Wrong</th>
+      <th style="width:25%;">Unconfirmed / Sources</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Row 6</strong><br><code>bhaskar.com</code><br>(Web, 31.5M, ₹60, Marathi)</td>
+      <td><strong>Authorized programmatic sellers.</strong> <code>ads.txt</code> (HTTP 200) has 927 lines (238 <code>DIRECT</code>, 689 <code>RESELLER</code>), including <code>google.com</code> (<code>pub-3985955077200088</code>), <code>rubiconproject.com</code> (<code>9144</code>), <code>pubmatic.com</code> (<code>69363</code>), <code>appnexus.com</code> (<code>8209</code>). Rubicon <code>sellers.json</code> confirms <code>9144</code> = <em>DB Corp Ltd - Digital Division</em> (<code>dainikbhaskar.com</code>).</td>
+      <td><strong>Wrong language:</strong> Listed as <code>Marathi</code>, but <code>bhaskar.com</code> is DB Corp's flagship <strong>Hindi</strong> site (<code>&lt;html lang="hi"&gt;</code>). Their Marathi site is <code>divyamarathi.bhaskar.com</code>. Also conflates desktop <code>Web</code> and <code>mWeb</code>.</td>
+      <td>31.5M reach (period/source unknown), ₹60 floor, active DV360 deal.<br><strong>Sources:</strong> <code>bhaskar.com</code>, <code>bhaskar.com/ads.txt</code>, <code>rubiconproject.com/sellers.json</code></td>
+    </tr>
+    <tr>
+      <td><strong>Row 13</strong><br><code>Way2News - Short News App</code><br>(Mobile OTT, 10M, ₹60)</td>
+      <td><strong>Authorized programmatic sellers.</strong> <code>way2news.com/app-ads.txt</code> (HTTP 200) has 7,996 lines (1,176 <code>DIRECT</code>, 6,820 <code>RESELLER</code>), including <code>google.com</code> (<code>pub-1131643905879398</code>, <code>DIRECT</code>) and <code>applovin.com</code> (<code>DIRECT</code>). Play Store ID <code>sun.way2sms.hyd.com</code> is a hyperlocal short-news app.</td>
+      <td><strong>Misclassified &amp; unverified split:</strong> Tagged <code>Mobile OTT</code> / <code>"App, OTT"</code> despite being a news app; potential duplicate or separate placement vs. Row 12 (<code>Display</code>, 13.5M, <code>Telugu</code>); uses <code>+ Hindi</code> syntax. Play Store lists 9 languages, though deal-level language availability cannot be assumed.</td>
+      <td>Whether Video deal (Row 13) is distinct from Row 12; 10M reach; ₹60 floor.<br><strong>Sources:</strong> <code>way2news.com</code>, <code>way2news.com/app-ads.txt</code>, Google Play</td>
+    </tr>
+    <tr>
+      <td><strong>Row 5</strong><br><code>Netflix</code><br>(CTV, 30M, ₹650, Hindi/English)</td>
+      <td><strong>Direct / self-declared <code>ads.txt</code>.</strong> <code>netflix.com/ads.txt</code> (HTTP 200) lists only <code>netflix.com, 1, DIRECT</code> (<code>OWNERDOMAIN=netflix.com</code>). Netflix sells ad-tier inventory via its own stack and direct DSPs (DV360/TTD) in 12 active ad-tier countries.</td>
+      <td><strong>Standard ad-tier unavailable in India:</strong> Netflix Help Center and Investor FAQ confirm the standard ad-supported plan is offered in 12 countries—<strong>unavailable in India</strong> (rather than claiming no advertising of any kind exists). Listing 30M Indian CTV reach at ₹650 CPM is misleading.</td>
+      <td>Basis of 30M reach and ₹650 CPM estimate.<br><strong>Sources:</strong> <code>netflix.com/ads.txt</code>, <code>help.netflix.com/en/node/126831</code>, <code>ir.netflix.net/ir-overview/top-investor-questions/</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="page-break"></div>
+
+<h2>3. Product Management Task: Planner Search Scenario</h2>
+<div class="pm-box">
+  <p><strong>Planner Query:</strong> <em>"Hindi news, mobile, Uttar Pradesh, women 25–34, floor under ₹100"</em></p>
+  <p><strong>Core Principle — Never Present Partial Matches as Confirmed:</strong> With the current dataset, <strong>zero rows</strong> can be confirmed as full matches because state-level geography (Uttar Pradesh) and Age×Gender cross-tabs (Women 25–34) do not exist, and <code>Web/mWeb</code> mixes desktop and mobile. Rather than returning an empty screen or faking certainty, the console should return a <strong>"Partial / Candidate Matches (Geo &amp; Audience Unverified)"</strong> section with explicit missing-criteria badges.</p>
+
+  <p><strong>Provisional Display &amp; Ranking Order (Strict Filter: Floor &lt; ₹100, News, Hindi, Mobile-Capable):</strong> Treat this ranking as provisional; audience demographics alone do not confirm DV360 or publisher targeting capability.</p>
+  <ol style="margin-bottom:4px;">
+    <li><strong>Dainik Bhaskar (App — Row 7, ₹60, 22.5M)</strong>: Highest-confidence provisional candidate—Hindi news mobile app (though UP reach vs. MP/Rajasthan and demo targeting require verification).</li>
+    <li><strong>NDTV (App — Row 11, ₹80, 12.2M)</strong>: Mobile news app serving Hindi &amp; English under ₹100; ranked second because Hindi-only share of app reach is unsplit.</li>
+    <li><strong>Way2News (App — Rows 12/13, ₹60, 13.5M/10M)</strong>: Mobile news app (<code>app-ads.txt</code> verified); Play Store lists Hindi among 9 languages, though deal-level Hindi availability and Rows 12–13 placement split require verification.</li>
+    <li><strong>Mobile-Web Candidates (Demoted, Device-Filter Required)</strong>: <code>bhaskar.com</code> (Row 6, ₹60, corrected to Hindi) and <code>ndtv.in</code> (Row 10, ₹60, corrected to Hindi) — shown only with a warning that <code>mWeb</code> must be isolated from desktop at the DV360 deal/line-item level.</li>
+    <li><strong>Low-Confidence / Excluded</strong>: <code>dailyhunt.in</code> (Row 14, ₹60) flagged for <code>Multilingual</code> ambiguity; <code>Zee News</code> (Row 8, ₹60) held back until <code>Punjabi</code>-only tag is verified. <strong>Excluded:</strong> <code>sarkariresult.com</code> (exam/job-alert site, not news), <code>facebook.com</code> / <code>whatsapp.com</code> (non-open-RTB), <code>Netflix</code> (CTV, ₹650, standard ad plan unavailable in India), <code>JioHotstar</code> (OTT, ₹218–260 &gt; ₹100), and <code>Roblox</code> (gaming).</li>
+  </ol>
+
+  <p style="margin-bottom:0;"><strong>Data Needed to Answer This Well:</strong> (1) Standardized <code>category</code> (News vs. Jobs/Entertainment), (2) separate <code>Mobile App</code>, <code>mWeb</code>, and <code>Desktop Web</code> rows, (3) state-level geo reach &amp; targeting support, (4) Age×Gender cross-tabbed demographics + distinct DSP targeting capability flags, (5) active DV360 deal-status checks, and (6) publisher-verified floor CPMs replacing suspected <code>₹60</code> placeholders.</p>
+</div>
+
+<h2>4. Bonus Tool: Cleaning, Validation &amp; Duplicate Detection Script</h2>
+<p>Built <code>scripts/clean_and_validate.py</code> using only the Python standard library (tested on Python 3.14.6, zero external dependencies) so it is easy to run and walk through in an interview:</p>
+<ul>
+  <li><strong>Normalization &amp; Safety Rules:</strong> Standardizes <code>platform</code>/<code>environment</code> labels and language separators (<code>Telugu, Tamil, + Hindi</code> → <code>Telugu, Tamil, Hindi</code>), applies verified language fixes (<code>bhaskar.com</code>, <code>ndtv.in</code>), fixes Row 13's <code>Mobile OTT</code> misclassification, and preserves all numeric <code>reach_m</code> and <code>floor_cpm_inr</code> values.</li>
+  <li><strong>Automated Quality &amp; Audience Checks:</strong> Flags suspected placeholder pricing (<code>floor_cpm_inr=60</code> on 9/16 rows), non-open-RTB / unavailable-in-India rows (<code>facebook.com</code>, <code>whatsapp.com</code>, <code>Netflix</code>), conflated <code>Web/mWeb</code> rows, orphaned audience entities (<code>tv9hindi.com</code>), and audience dimensions not summing to 100% (catches the <code>101.0%</code> Household income total, which may result from rounding).</li>
+  <li><strong>Publisher Grouping &amp; Duplicate Detection:</strong> Normalizes brand tokens and uses fuzzy matching to separate cross-environment inventory (<code>JioHotstar</code> OTT/CTV, <code>Dainik Bhaskar</code> Web/App, <code>NDTV</code> Web/App) from potential duplicates or separate placements requiring verification (<code>Way2News</code> Rows 12 &amp; 13). Includes built-in unit tests via <code>--test</code>.</li>
+</ul>
+
+<h2>5. AI Usage Disclosure</h2>
+<p>AI tools were used to assist with data analysis, research, Python scripting and document preparation. The findings, assumptions and recommendations are based on the provided dataset and referenced public sources.</p>
+
+</body>
+</html>

@@ -1,0 +1,13 @@
+site_or_app,reach_m,dimension,segment,percentage,dimension_total_pct,validation_status,income_period_note,notes
+tv9hindi.com,18,Gender,Male,62,100,VALID,N/A,Orphaned entity: tv9hindi.com is missing from inventory export; Other/Unknown omitted; reach period/source unknown.
+tv9hindi.com,18,Gender,Female,38,100,VALID,N/A,Orphaned entity: tv9hindi.com is missing from inventory export.
+tv9hindi.com,18,Age,18-24,18,100,VALID,N/A,Under-18 and Unknown segments omitted; no cross-tab with Gender or Geo.
+tv9hindi.com,18,Age,25-34,26,100,VALID,N/A,No cross-tab with Gender (cannot isolate Women 25-34); demographics do not confirm targeting capability.
+tv9hindi.com,18,Age,35-44,24,100,VALID,N/A,
+tv9hindi.com,18,Age,45-54,14,100,VALID,N/A,
+tv9hindi.com,18,Age,55+,18,100,VALID,N/A,
+tv9hindi.com,18,Household income,"Premium (INR 1,00,000+)",4,101,ERROR_SUM_NOT_100,Period unspecified (monthly vs annual),Household income segments sum to 101% (may result from rounding or export error); original percentages preserved; source unverified.
+tv9hindi.com,18,Household income,"Upper-Middle (INR 60,000-99,999)",12,101,ERROR_SUM_NOT_100,Period unspecified (monthly vs annual),Household income segments sum to 101% (may result from rounding or export error).
+tv9hindi.com,18,Household income,"Middle (INR 30,000-59,999)",27,101,ERROR_SUM_NOT_100,Period unspecified (monthly vs annual),Household income segments sum to 101% (may result from rounding or export error).
+tv9hindi.com,18,Household income,"Lower-Middle (INR 15,000-29,999)",33,101,ERROR_SUM_NOT_100,Period unspecified (monthly vs annual),Household income segments sum to 101% (may result from rounding or export error).
+tv9hindi.com,18,Household income,"Value (under INR 15,000)",25,101,ERROR_SUM_NOT_100,Period unspecified (monthly vs annual),Household income segments sum to 101% (may result from rounding or export error).

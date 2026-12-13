@@ -1,0 +1,13 @@
+site_or_app,reach_m,dimension,segment,percentage
+tv9hindi.com,18,Gender,Male,62
+tv9hindi.com,18,Gender,Female,38
+tv9hindi.com,18,Age,18-24,18
+tv9hindi.com,18,Age,25-34,26
+tv9hindi.com,18,Age,35-44,24
+tv9hindi.com,18,Age,45-54,14
+tv9hindi.com,18,Age,55+,18
+tv9hindi.com,18,Household income,"Premium (INR 1,00,000+)",4
+tv9hindi.com,18,Household income,"Upper-Middle (INR 60,000-99,999)",12
+tv9hindi.com,18,Household income,"Middle (INR 30,000-59,999)",27
+tv9hindi.com,18,Household income,"Lower-Middle (INR 15,000-29,999)",33
+tv9hindi.com,18,Household income,"Value (under INR 15,000)",25
